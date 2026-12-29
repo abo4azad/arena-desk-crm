@@ -3,6 +3,8 @@ const money = fils => 'AED ' + (Number(fils) / 100).toFixed(2);
 const date = seconds => new Date(Number(seconds) * 1000).toLocaleString();
 const duration = seconds => Math.max(0, Math.ceil(seconds / 60)) + ' min';
 let data = null;
+let refreshVersion = 0;
+let pendingWrites = 0;
 
 async function api(path, method = 'GET', payload = null) {
     const options = { method };
@@ -11,7 +13,10 @@ async function api(path, method = 'GET', payload = null) {
         options.body = JSON.stringify(payload);
     }
     const response = await fetch('/api' + path, options);
-    const result = await response.json();
+    // PHP errors can return HTML instead of JSON.
+    const result = await response.json().catch(() => {
+        throw new Error('Invalid server response. Check the PHP terminal.');
+    });
     if (!response.ok) throw new Error(result.error || 'Request failed.');
     return result;
 }
@@ -80,13 +85,15 @@ function render() {
         const tr = row([
             session.member_name, session.station_label, date(session.started_at),
             duration(end - Number(session.started_at)),
-            active ? '—' : money(session.total_fils)
+            active ? '-' : money(session.total_fils)
         ]);
         const action = node('td');
         if (active) {
             const button = node('button', 'End session', 'small');
             button.addEventListener('click', async () => {
+                if (pendingWrites || !confirm('End session for ' + session.member_name + '?')) return;
                 button.disabled = true;
+                beginWrite();
                 try {
                     const ended = await api('/sessions/' + session.id + '/end', 'POST', {});
                     await refresh();
@@ -94,6 +101,8 @@ function render() {
                 } catch (error) {
                     feedback(error.message, true);
                     button.disabled = false;
+                } finally {
+                    pendingWrites--;
                 }
             });
             action.append(button);
@@ -111,14 +120,24 @@ function render() {
     }
 }
 
+function beginWrite() {
+    pendingWrites++;
+    refreshVersion++; // Ignore refresh responses that started before this write.
+}
+
 async function refresh() {
-    data = await api('/dashboard');
+    const version = ++refreshVersion;
+    const next = await api('/dashboard');
+    if (version !== refreshVersion) return;
+    data = next;
     render();
 }
 
 async function submit(form, action) {
+    if (pendingWrites) return;
     const button = form.querySelector('button');
     button.disabled = true;
+    beginWrite();
     try {
         await action(Object.fromEntries(new FormData(form)));
         form.reset();
@@ -127,6 +146,7 @@ async function submit(form, action) {
     } catch (error) {
         feedback(error.message, true);
     } finally {
+        pendingWrites--;
         if (form.id === 'session-form' && data) {
             button.disabled = !data.members.some(m => Number(m.active) === 0)
                 || !data.stations.some(s => s.session_id === null);
@@ -144,5 +164,13 @@ $('session-form').addEventListener('submit', event => {
         member_id: Number(fields.member_id), station_id: Number(fields.station_id)
     }));
 });
-$('refresh').addEventListener('click', () => refresh().catch(error => feedback(error.message, true)));
+$('refresh').addEventListener('click', () => {
+    if (!pendingWrites) refresh().catch(error => feedback(error.message, true));
+});
 refresh().catch(error => feedback(error.message, true));
+
+// Keep session durations current without interrupting a write or a dropdown.
+setInterval(() => {
+    if (document.hidden || pendingWrites || document.activeElement?.tagName === 'SELECT') return;
+    refresh().catch(err => feedback(err.message, true));
+}, 30000);
