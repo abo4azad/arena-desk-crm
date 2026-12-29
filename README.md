@@ -1,6 +1,6 @@
 # LAN Desk
 
-A small PHP + SQLite portfolio project for running the front desk of a gaming lounge. Built around a common workflow: register a member, assign a free station, start a session, and close it with an automatically calculated bill.
+A small PHP + SQLite project for running the front desk of a gaming lounge. Built around the usual flow: register a member, assign a free station, start a session, and close it with an automatically calculated bill.
 
 ## Features
 
@@ -29,10 +29,10 @@ Open http://127.0.0.1:8000. The database and six demo stations are created autom
 
 | Method | Endpoint | Body |
 | --- | --- | --- |
-| GET | /api/dashboard | — |
-| GET | /api/members | — |
-| GET | /api/stations | — |
-| GET | /api/sessions | — |
+| GET | /api/dashboard | - |
+| GET | /api/members | - |
+| GET | /api/stations | - |
+| GET | /api/sessions | - |
 | POST | /api/members | {"name":"Demo Player","email":"player@example.com"} |
 | POST | /api/sessions | {"member_id":1,"station_id":1} |
 | POST | /api/sessions/1/end | {} |
@@ -54,6 +54,12 @@ The tests use an in-memory SQLite database and cover validation, duplicate membe
 - The session stores its starting hourly rate, so later price changes cannot alter an existing session's bill.
 - Prepared SQL statements handle data values rather than concatenating input into SQL.
 - The database stays outside the public directory; the local database file is ignored by Git.
+
+## TODO
+
+- Edit and delete members.
+- Manage station rates from the UI.
+- Add search to the member directory.
 
 ## Limitations
 

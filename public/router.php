@@ -10,7 +10,7 @@ if ($path === '/') {
     require __DIR__ . '/index.php';
     return true;
 }
-// Only serve known public assets; never serve the database or source files.
+// only these 2 files are public. dont serve anything else (db, source etc)
 if (in_array($path, ['/style.css', '/app.js'], true)) {
     return false;
 }
