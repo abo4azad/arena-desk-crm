@@ -2,6 +2,7 @@ name: Dashboard preview
 on:
   push:
     branches: [main]
+    paths: ['public/**', 'src/**', 'database/**', 'tools/**', '.github/workflows/preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +28,7 @@ jobs:
             sleep 0.2
           done
           curl -fsS http://127.0.0.1:8721/api/dashboard | php -r '$data=json_decode(stream_get_contents(STDIN),true); if ($data["stats"]["active_sessions"]!=2 || count($data["members"])!=4) exit(1);'
-          TZ=Asia/Dubai google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --window-size=1440,1250 --run-all-compositor-stages-before-draw --virtual-time-budget=4500 --screenshot="$GITHUB_WORKSPACE/arena-desk-preview.png" http://127.0.0.1:8721/
+          TZ=Asia/Dubai google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --window-size=1440,1650 --run-all-compositor-stages-before-draw --virtual-time-budget=4500 --screenshot="$GITHUB_WORKSPACE/arena-desk-preview.png" http://127.0.0.1:8721/
           test -s arena-desk-preview.png
       - uses: actions/upload-artifact@v4
         with:
