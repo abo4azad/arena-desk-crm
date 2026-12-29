@@ -44,7 +44,9 @@ final class Club
     {
         $name = trim($name);
         $email = strtolower(trim($email));
-        if ($name === '' || strlen($name) > 100) {
+        // strlen counts bytes, so Arabic names could be rejected before 100 characters.
+        // Use a Unicode regex so mbstring is not required.
+        if (!preg_match('/^.{1,100}$/u', $name)) {
             throw new ApiError(422, 'Name must be between 1 and 100 characters.');
         }
         if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -153,7 +155,9 @@ final class Club
         });
     }
 
-    // Bill per started minute, with a one-minute minimum and integer money.
+    // bill per started minute, minimum 1 minute.
+    // Store money in integer fils to avoid floating-point rounding.
+    // TODO: maybe add a discount for members later
     public static function calculateTotal(int $rateFils, int $seconds): int
     {
         $minutes = max(1, intdiv(max(0, $seconds) + 59, 60));
@@ -177,7 +181,7 @@ final class Club
 
     private function write(callable $operation): array
     {
-        // Acquire the write lock before checking availability.
+        // Lock first, then check; otherwise two requests can grab the same station.
         $this->db->exec('BEGIN IMMEDIATE');
         try {
             $result = $operation();

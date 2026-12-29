@@ -32,6 +32,10 @@ $otherId = (int) $other['id'];
 expectError(422, fn() => $club->addMember('', 'valid@example.com'));
 expectError(422, fn() => $club->addMember('Demo', 'invalid'));
 expectError(409, fn() => $club->addMember('Duplicate', 'PLAYER@example.com'));
+// arabic names should work (was broken before)
+$club->addMember(str_repeat('?', 80), 'arabic@example.com');
+expectError(422, fn() => $club->addMember(str_repeat('?', 101), 'long@example.com'));
+
 expectError(404, fn() => $club->startSession(999, 1, 1000));
 expectError(404, fn() => $club->startSession($memberId, 999, 1000));
 
