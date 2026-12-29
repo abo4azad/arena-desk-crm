@@ -24,6 +24,16 @@ function expectError(int $status, callable $operation): void
 $club = Club::open(':memory:');
 check(count($club->stations()) === 6, 'Station seed failed.');
 
+// Running the schema again must not re-create renamed demo stations.
+$seedDb = new PDO('sqlite::memory:');
+$seedDb->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$schema = file_get_contents(__DIR__ . '/../database/schema.sql');
+$seedDb->exec($schema);
+$seedDb->exec("UPDATE stations SET label = 'CUSTOM-01' WHERE label = 'PC-01'");
+$seedDb->exec($schema);
+check((int) $seedDb->query('SELECT COUNT(*) FROM stations')->fetchColumn() === 6, 'Stations duplicated.');
+check((int) $seedDb->query("SELECT COUNT(*) FROM stations WHERE label = 'PC-01'")->fetchColumn() === 0, 'Renamed station recreated.');
+
 $player = $club->addMember('Demo Player', 'player@example.com');
 $other = $club->addMember('Second Player', 'second@example.com');
 $memberId = (int) $player['id'];
