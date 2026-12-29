@@ -2,6 +2,12 @@
 
 A small PHP + SQLite project for running the front desk of a gaming lounge. Built around the usual flow: register a member, assign a free station, start a session, and close it with an automatically calculated bill.
 
+## Dashboard preview
+
+![ArenaDesk CRM dashboard with fictional members and sessions](docs/arena-desk-dashboard.png)
+
+Screenshot captured from the running PHP + SQLite application using demo data.
+
 ## Features
 
 - Register members with email validation and duplicate detection.
