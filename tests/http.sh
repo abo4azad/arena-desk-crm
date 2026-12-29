@@ -12,7 +12,7 @@ for attempt in {1..30}; do
   sleep 0.2
 done
 
-curl -fsS "$base/" | grep -q 'LAN Desk'
+curl -fsS "$base/" | grep -q 'ArenaDesk CRM'
 player=$(curl -fsS -H 'Content-Type: application/json' -d "{\"name\":\"HTTP Demo\",\"email\":\"http$(date +%s%N)@example.com\"}" "$base/api/members")
 member=$(printf '%s' "$player" | php -r '$v=json_decode(stream_get_contents(STDIN),true); echo $v["id"];')
 session=$(curl -fsS -H 'Content-Type: application/json' -d "{\"member_id\":$member,\"station_id\":1}" "$base/api/sessions")

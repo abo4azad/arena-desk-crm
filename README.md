@@ -1,4 +1,4 @@
-# LAN Desk
+# ArenaDesk CRM
 
 A small PHP + SQLite project for running the front desk of a gaming lounge. Built around the usual flow: register a member, assign a free station, start a session, and close it with an automatically calculated bill.
 
@@ -24,6 +24,8 @@ php -S 127.0.0.1:8000 -t public public/router.php
 ```
 
 Open http://127.0.0.1:8000. The database and six demo stations are created automatically. Start by registering a fictional member.
+
+For a pre-filled demo, run `php tools/seed-demo.php` on a fresh checkout before starting the server.
 
 ## API
 

@@ -1,0 +1,36 @@
+name: Dashboard preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite
+      - name: Start demo and capture dashboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          php tools/seed-demo.php
+          php -S 127.0.0.1:8721 -t public public/router.php >/tmp/arenadesk-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:8721/api/dashboard >/dev/null 2>&1; then break; fi
+            sleep 0.2
+          done
+          curl -fsS http://127.0.0.1:8721/api/dashboard | php -r '$data=json_decode(stream_get_contents(STDIN),true); if ($data["stats"]["active_sessions"]!=2 || count($data["members"])!=4) exit(1);'
+          TZ=Asia/Dubai google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --window-size=1440,1250 --run-all-compositor-stages-before-draw --virtual-time-budget=4500 --screenshot="$GITHUB_WORKSPACE/arena-desk-preview.png" http://127.0.0.1:8721/
+          test -s arena-desk-preview.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-desk-dashboard
+          path: arena-desk-preview.png
+          retention-days: 14

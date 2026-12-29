@@ -3,14 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>LAN Desk</title>
+    <title>ArenaDesk CRM</title>
     <link rel="stylesheet" href="/style.css">
     <script src="/app.js" defer></script>
 </head>
 <body>
 <header class="topbar">
-    <a class="brand" href="/">LAN<span>DESK</span></a>
-    <span class="tag">Gaming lounge management</span>
+    <a class="brand" href="/">ARENA<span>DESK</span></a>
+    <span class="tag">Gaming lounge CRM</span>
 </header>
 <main>
     <section class="intro">
@@ -67,6 +67,6 @@
         </table></div>
     </section>
 </main>
-<footer>LAN Desk · Local demo · Use fictional customer information only.</footer>
+<footer>ArenaDesk CRM · Local demo · Use fictional customer information only.</footer>
 </body>
 </html>
